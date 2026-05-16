@@ -1,34 +1,17 @@
 # mlops-stack
 repo with a complete CICD and pattern for mlops
 
-Esse repositório demonstra uma esteira de mlops automatizada. Quero que continue o desenvolvimento. Seja simples. nao crie classes convolutas a nao ser que estritamente necessario. nao crie inumeros arquivos de config e utils que sejam chamados por um, depois outro, depois outro. nao quero ficar dançando entre arquivos pra entender o que esta acontecendo. 
+Esse repositório demonstra uma esteira de mlops automatizada. 
 
-Use como exemplo o repositorio @mlops-banking-money-out-6120cc53079ddaf205de80ec61c3ffa4d007111c.
-
-Vou te dar uma descrições do que tem e do que queria melhorar. Mude o que for necessario mas antes me explique. Use padrões de mercado, boas praticas de mlops etc, mas nao deixe as coisas complexas JAMAIS. Primeiro, crie um planejamento do que sera feito e uma descrição detalhada do que sera cada arquivo.
-
-product_1 é o exemplo de uma pasta que tera tudo de um produto/modelo. tudo deve estar dentro dela ou coisas que em teoria serviria pra todos os clientes pode estar fora. a ideia é que isso seja um template simples de como treinar um modelo e registrar usando mlflow mas sei que da forma como esta o yml nao é generico para o algoritmo. da pra pensar em formas de fazer isso. 
-
-- templates/notebook_register.py e training.py -> mistura ambos. preciso que o template seja aplicado mas que as definições do treinamento sejam feitas pelo yml e o usuario, se quiser retreinar o modelo ou alterar algoritmo/parametros ele pode definir pelo yml. 
-
-- product_description.md - aqui preciso da descrição do produto: pode ser generica porque estamos falando de um produto generico, mas preciso tbm da definição da SP do cliente/produto em questão. pode simular algo tipo 12345blabla. altera o bundle se precisar. Previso tbm das tags padrão do repositorio ja pre-preenchidas (mlops_client, mlops_product, mlops_category). esse arquivo vai servir pra preencher automaticamente as tags do tag.yml dentro do bundle. só nao sei como. 
-
-- utils - quero colocar arquivos de mlflow, funcao pra gerar os requirements do mlflow, etc
-
-- experiment_config - é o arquivo que ja pre define varias coisas durante treinamento. o arquivo training.py usa o experiment config pra criar um experimento, run name, se vai deployar modelo ou nao (se deploy for true ele reune o dado de treino validação e teste e retreina em cima de tudo), seed, etc. 
-
-bundle_cicd.yml - action de cicd de bundle sem usar branch (DS as vezes nao sabe usar branch direito, se tem muitos clientes conplita, etc.)
-
-- skills: quero uma skill pra ensinar como usar a combinação de experiment_config e training, pra retreinar o modelo ou treinar do zero com diferentes parametros
-
-- no job.yml queria criar parametros mockados e gerar uma issue 
-
-proximos passos:
-- issues templates e PR templates: pra depois, nao sei como usar mas sinto que pode ser util dependendo da situação
+Proximos passos:
+- issues templates e PR templates: issue template para automatizar atualização de parametros de bundle ou automatizar atualizações de código sem necessidade de PR (avaliar)
 - action de enriquecimento da PR com bundle
-- template de FS
-
-product_description.md - Previso tbm das tags padrão do repositorio ja pre-preenchidas (mlops_client, mlops_product, mlops_category). esse arquivo vai servir pra preencher automaticamente as tags do tag.yml dentro do bundle. só nao sei como. . Queria tbm que em algum local definissimos quais as tags padrão do repositorio e que alguns checks basicos de PR pra verificar se esta tudo no padrão.
+- template e fluxo de FS 
+- actions de quality checks basicos de PR 
+    - segue padrao de tags?
+    - segue boas praticas de pinar código?
+    - segue padrão de mlflow?
+    - etc
 
 ---
 
