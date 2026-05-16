@@ -1,0 +1,163 @@
+name: DABs CICD product_1
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target environment"
+        required: true
+        type: choice
+        options:
+          - hml
+          - prod
+
+  schedule:
+    - cron: "55 19 * * FRI"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - product_1/**
+
+  push:
+    branches:
+      - main
+    paths:
+      - product_1/**
+
+jobs:
+  # -------------------------------------------------------
+  # Validate – roda em qualquer trigger, tasks distintas
+  # -------------------------------------------------------
+  validate-hml:
+    name: "Validate bundle (hml)"
+    runs-on: small-runner
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - run: databricks bundle validate -t hml
+        working-directory: "product_1"
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_SP_TOKEN }}
+          DATABRICKS_BUNDLE_ENV: hml
+
+  validate-prod:
+    name: "Validate bundle (prod)"
+    runs-on: small-runner
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - run: databricks bundle validate -t prod
+        working-directory: "product_1"
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_SP_TOKEN }}
+          DATABRICKS_BUNDLE_ENV: prod
+
+  # -------------------------------------------------------
+  # Deploy HML
+  # - quando uma PR for feita pra main
+  # - quando um push for feito pra main
+  # - quando o workflow for disparado com target == hml
+  # - com schedule semanal (cron) - mantem job hml sempre em sync
+  # -------------------------------------------------------
+  deploy-hml:
+    name: "Deploy bundle (hml)"
+    runs-on: small-runner
+    environment: production
+    needs: [validate-hml]
+    if: >-
+      needs.validate-hml.result == 'success' &&
+      (
+        github.event_name == 'pull_request' ||
+        github.event_name == 'push' ||
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch'
+          && github.event.inputs.target == 'hml')
+      )
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - run: databricks bundle deploy -t hml
+        working-directory: "product_1"
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_SP_TOKEN }}
+          DATABRICKS_BUNDLE_ENV: hml
+
+  # -------------------------------------------------------
+  # Deploy PROD
+  # - quando um push for feito pra main
+  # - quando o workflow for disparado com target == prod
+  # - com schedule semanal (cron) - mantem job prod sempre em sync
+  # -------------------------------------------------------
+
+  deploy-prod:
+    name: "Deploy bundle (prod)"
+    runs-on: small-runner
+    environment: production
+    needs: [validate-prod]
+    if: >-
+      needs.validate-prod.result == 'success' &&
+      (
+        github.event_name == 'push' ||
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch'
+          && github.event.inputs.target == 'prod')
+      )
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - run: databricks bundle deploy -t prod
+        working-directory: "product_1"
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_SP_TOKEN }}
+          DATABRICKS_BUNDLE_ENV: prod
+
+  # -------------------------------------------------------
+  # Check Tags - valida que tags obrigatórias estão preenchidas
+  # -------------------------------------------------------
+  check-tags:
+    name: "Validate required tags"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tags in product_description.md
+        run: |
+          pip install pyyaml
+          python -c "
+          import yaml, sys, glob
+
+          with open('repo_config.yml') as f:
+              required = yaml.safe_load(f)['required_tags']
+
+          errors = []
+          for desc_file in glob.glob('product_*/product_description.md'):
+              product = desc_file.split('/')[0]
+              with open(desc_file) as f:
+                  content = f.read()
+              if content.startswith('---'):
+                  fm = content.split('---')[1]
+                  meta = yaml.safe_load(fm)
+                  tags = meta.get('tags', {})
+                  for tag in required:
+                      if tag not in tags or not tags[tag]:
+                          errors.append(f'{product}: tag \"{tag}\" missing or empty')
+
+          if errors:
+              for e in errors:
+                  print(f'ERROR: {e}')
+              sys.exit(1)
+          else:
+              print('All required tags present.')
+          "

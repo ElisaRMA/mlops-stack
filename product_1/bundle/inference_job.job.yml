@@ -1,0 +1,46 @@
+# TODO: Preencher com valores reais antes do deploy.
+# Se algum parâmetro ainda estiver mockado, abra uma issue:
+#   Title: "[product_1] Preencher parâmetros do job de inferência"
+#   Body: Os seguintes parâmetros precisam ser configurados: ENVIRONMENT, MODEL_ALIAS, INPUT_TABLE, OUTPUT_TABLE
+
+resources:
+  jobs:
+    mlops_product_1_inference_pipeline:
+      name: "${bundle.target}_mlops_product_1_inference"
+      tags:
+        mlops_client: ${var.mlops_client}
+        mlops_product: ${var.mlops_product}
+        mlops_category: ${var.mlops_category}
+        owner: ${var.owner}
+
+      parameters:
+        - name: "ENVIRONMENT"
+          default: "dev"  # MOCKADO - trocar para prod quando pronto
+        - name: "MODEL_ALIAS"
+          default: "dev"  # MOCKADO - alias do modelo no UC (dev, staging, prod)
+        - name: "INPUT_TABLE"
+          default: "catalog.schema.inference_table"  # MOCKADO
+        - name: "OUTPUT_TABLE"
+          default: "catalog.schema.predictions_table"  # MOCKADO
+
+      tasks:
+        - task_key: inference
+          notebook_task:
+            notebook_path: ../src/inference.py
+            base_parameters:
+              ENVIRONMENT: "{{job.parameters.ENVIRONMENT}}"
+              MODEL_ALIAS: "{{job.parameters.MODEL_ALIAS}}"
+              INPUT_TABLE: "{{job.parameters.INPUT_TABLE}}"
+              OUTPUT_TABLE: "{{job.parameters.OUTPUT_TABLE}}"
+          new_cluster:
+            spark_version: "15.4.x-cpu-ml-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 0
+            spark_conf:
+              spark.master: "local[*]"
+
+      trigger:
+        pause_status: PAUSED  # MOCKADO - trocar para UNPAUSED quando pronto
+        periodic:
+          interval: 1
+          unit: DAYS

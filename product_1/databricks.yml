@@ -1,0 +1,41 @@
+bundle:
+  name: mlops_product_1
+
+include:
+  - bundle/*.yml
+
+targets:
+  hml:
+    permissions:
+      - group_name: mlops-team
+        level: CAN_MANAGE
+      - service_principal_name: "sp-12345-client-abc-hml"
+        level: CAN_MANAGE
+    presets:
+      name_prefix: 'hml_'
+    workspace:
+      host: https://your-workspace.cloud.databricks.com
+      root_path: /mlops-dabs/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: "sp-12345-client-abc-hml"
+
+  prod:
+    mode: production
+    presets:
+      name_prefix: 'prod_'
+    permissions:
+      - group_name: mlops-team
+        level: CAN_MANAGE
+      - service_principal_name: "sp-67890-client-abc-prod"
+        level: CAN_MANAGE
+    workspace:
+      host: https://your-workspace.cloud.databricks.com
+      root_path: /mlops-dabs/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: "sp-67890-client-abc-prod"
+    resources:
+      jobs:
+        mlops_product_1_inference_pipeline:
+          trigger:
+            pause_status: UNPAUSED
+          #       - id: 672d5861-5792-43b8-bcd4-ba59524f7749

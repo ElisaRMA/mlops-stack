@@ -1,0 +1,16 @@
+variables:
+  mlops_client:
+    description: "Nome do cliente/grupo Databricks"
+    default: "client-abc"
+  mlops_product:
+    description: "Nome do produto/modelo"
+    default: "product_1"
+  mlops_category:
+    description: "Categoria do modelo (classification, regression, etc)"
+    default: "classification"
+  owner:
+    description: "Email do responsável"
+    default: "ds@empresa.com"
+  slack_channel:
+    description: "Canal Slack para alertas"
+    default: "#mlops-client-abc"

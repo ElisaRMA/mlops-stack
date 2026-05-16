@@ -1,0 +1,8 @@
+# Tags obrigatórias para todo produto neste repositório.
+# O check de PR valida que essas tags existem e estão preenchidas
+# tanto no product_description.md quanto no databricks.yml (variables).
+
+required_tags:
+  - mlops_client
+  - mlops_product
+  - mlops_category
